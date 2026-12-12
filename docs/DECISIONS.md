@@ -1,0 +1,13 @@
+# Decisions (2026-12-12)
+| # | Decision | Why | Revisit when |
+|---|---|---|---|
+| 1 | Name is Resolve | Owner's choice | - |
+| 2 | Free resources only | Owner requirement | - |
+| 3 | BM25 keyword retrieval first | No downloads, fast, a baseline to beat | Adding embeddings and reranker |
+| 4 | Offline extractive mode by default | Free, deterministic, runs in CI without a model | Never for CI smoke tests |
+| 5 | Ollama locally, Groq for the deployed app | Free hosts are too small for a comfortable local model | Free limits change |
+| 6 | SQLite traces | Zero setup | Moving to Langfuse |
+| 7 | Streamlit Community Cloud | Free, deploys from GitHub. Hugging Face Docker/Gradio Spaces need a paid plan | Limits change |
+| 8 | No FastAPI yet | Streamlit calls the pipeline directly | A second client needs an API |
+
+Constraint: hosted disk is not permanent, so deployed traces can be lost on restart.

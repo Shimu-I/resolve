@@ -1,0 +1,23 @@
+# Progress log
+
+## Plan
+- [ ] Stage 1 RAG app (partial: ingestion, keyword retrieval, citations, abstention, escalation flag; missing reranker, embeddings, 30-50 docs, feedback)
+- [ ] Stage 2 evaluation (partial: 12 questions of 100-150; no faithfulness or context metrics)
+- [ ] Stage 3 tracing (partial: stages, tokens, errors, latency; missing reranking, CPU and memory)
+- [ ] Stage 4 dashboard (partial: p50, p95, errors, cost, trace viewer; missing p99, history, comparison)
+- [ ] Stage 5 CI gating (workflow written, not yet run on GitHub)
+- [ ] Stage 6 experiments and incident reports
+- [ ] GitHub push (owner)
+- [ ] Deployment (owner)
+
+## Log
+### 2026-12-12
+- Built the first slice.
+- Found the first eval set too easy: it passed with abstention disabled. Added two harder unanswerable questions.
+- Found incident 001 (open).
+
+## Incident 001: wrong answer to a late-refund question (OPEN)
+- Symptom: "Can I get a refund after 90 days?" is answered with refund processing time.
+- Cause: abstention checks only word overlap, not whether the evidence answers the question.
+- Planned fix: add this case to the eval set, then an answerability check with embeddings or the LLM.
+- Before/after: pending.
