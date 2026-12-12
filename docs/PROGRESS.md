@@ -5,7 +5,7 @@
 - [ ] Stage 2 evaluation (partial: 12 questions of 100-150; no faithfulness or context metrics)
 - [ ] Stage 3 tracing (partial: stages, tokens, errors, latency; missing reranking, CPU and memory)
 - [ ] Stage 4 dashboard (partial: p50, p95, errors, cost, trace viewer; missing p99, history, comparison)
-- [ ] Stage 5 CI gating (workflow written, not yet run on GitHub)
+- [ ] Stage 5 CI gating (runs green on GitHub; merge blocking ruleset not yet set)
 - [ ] Stage 6 experiments and incident reports
 - [x] GitHub push (owner)
 - [ ] Deployment (owner)
@@ -16,14 +16,15 @@
 - Found the first eval set too easy: it passed with abstention disabled. Added two harder unanswerable questions.
 - Found incident 001 (open).
 
-## Incident 001: wrong answer to a late-refund question (OPEN)
+## Incident 001: wrong answer to a late-refund question (FIXED, narrow guard)
 - Symptom: "Can I get a refund after 90 days?" is answered with refund processing time.
 - Cause: abstention checks only word overlap, not whether the evidence answers the question.
-- Planned fix: add this case to the eval set, then an answerability check with embeddings or the LLM.
-- Before/after: pending.
+- Fix: escalate when the question names a time period that the top evidence does not state. Trace records reason `period_not_in_policy`.
+- Before/after (14 questions): abstention accuracy 0.83 (gate failed) to 1.0 (gate passed). Citation accuracy 1.0 both.
+- Limits: does not judge meaning. "after the return period expired" (no number) can still slip through; "after 10 days" or "1 year" may escalate unnecessarily. A semantic or LLM answerability check is still needed.
 
 - Owner set up the project locally and the app loaded. Setup issues: unzip stopped on existing files; venv was not active in a new terminal.
 - Added environment and git commands to the root README.
 - Pushed to GitHub. SSH failed (wrong account, then new key not accepted), so switched to HTTPS with a token.
 - Default branch was `master` and could not be changed, so the project was moved onto `master` (old README kept in local branch `old-readme`).
-- CI result on GitHub: not yet reported.
+- CI passed on GitHub for commit b2a5095 (owner screenshot).

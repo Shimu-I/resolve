@@ -9,6 +9,11 @@ DB = ROOT / "traces.db"
 SENSITIVE = re.compile(r"\b(promise|ignore|guarantee|my account was|charged twice|fraud)\b", re.I)
 FALLBACK = "I can't confirm that from our policies. I've flagged it for a human agent."
 
+def unsupported_duration(question, evidence):
+    """True if the question names a time period that the top evidence never states."""
+    pattern = r"(\d+)[\s-]*(day|week|month|year)"
+    return bool(set(re.findall(pattern, question.lower())) - set(re.findall(pattern, evidence.lower())))
+
 def ask(question, db=DB):
     start = time.perf_counter()
     t = {"id": uuid.uuid4().hex[:8], "ts": time.time(), "question": question,
@@ -19,7 +24,13 @@ def ask(question, db=DB):
         hits = retrieval.search(question, CHUNKS, CFG["top_k"])
         t["stages_ms"]["retrieval"] = (time.perf_counter() - s) * 1000
         t["retrieved"] = [{"id": h["id"], "score": h["score"]} for h in hits]
-        if hits and hits[0]["coverage"] >= CFG["min_coverage"] and not SENSITIVE.search(question):
+        if not hits or hits[0]["coverage"] < CFG["min_coverage"]:
+            t["reason"] = "weak_evidence"
+        elif SENSITIVE.search(question):
+            t["reason"] = "sensitive"
+        elif unsupported_duration(question, hits[0]["text"]):
+            t["reason"] = "period_not_in_policy"
+        else:
             system = (ROOT / "prompts/answer_v1.txt").read_text()
             t["prompt"] = {"system": system, "evidence": [h["id"] for h in hits]}
             s = time.perf_counter()
@@ -29,6 +40,8 @@ def ask(question, db=DB):
             cites = re.findall(r"\[([a-z]+-\d+)\]", text)
             if cites and set(cites) <= {h["id"] for h in hits}:
                 answer, status = text, "answered"
+            else:
+                t["reason"] = "invalid_citation"
     except Exception as e:
         t["error"], status = repr(e), "error"
     t.update(status=status, answer=answer, citations=cites,

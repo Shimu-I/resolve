@@ -10,12 +10,19 @@
 | Late-refund question | Fails (incident 001) |
 
 ## Not tested
-Ollama, Groq, GitHub Actions, deployment, browser appearance, concurrent use.
+Ollama, Groq, deployment, browser appearance, concurrent use.
 
 ## Tested by owner
 | Date | What | Result | Notes |
 |---|---|---|---|
 | 2026-12-12 | Run app locally | Pass | Page loads at localhost:8505 (screenshot). Asking questions not yet reported |
 | | Ask 5 of your own questions | | |
-| 2026-12-12 | Push to GitHub | Pass | CI result not yet reported |
+| 2026-12-12 | Push to GitHub | Pass | CI green on b2a5095 |
 | | Deploy | | |
+
+## Tested by Claude (incident 001 fix, offline mode)
+| Test | Result |
+|---|---|
+| Eval gate with new cases, before fix | Fail, abstention 0.83 |
+| Eval gate after fix, 14 questions | Pass, 1.0 and 1.0 |
+| pytest (3 tests) | Pass |
