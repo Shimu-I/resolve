@@ -21,3 +21,6 @@
 - Cause: abstention checks only word overlap, not whether the evidence answers the question.
 - Planned fix: add this case to the eval set, then an answerability check with embeddings or the LLM.
 - Before/after: pending.
+
+- Owner set up the project locally and the app loaded. Setup issues: unzip stopped on existing files; venv was not active in a new terminal.
+- Added environment and git commands to the root README.

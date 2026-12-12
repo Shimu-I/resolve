@@ -15,7 +15,7 @@ Ollama, Groq, GitHub Actions, deployment, browser appearance, concurrent use.
 ## Tested by owner
 | Date | What | Result | Notes |
 |---|---|---|---|
-| | Run app locally | | |
+| 2026-12-12 | Run app locally | Pass | Page loads at localhost:8505 (screenshot). Asking questions not yet reported |
 | | Ask 5 of your own questions | | |
 | | Push to GitHub, CI passes | | |
 | | Deploy | | |

@@ -1,18 +1,54 @@
 # Resolve
 Document-grounded customer support assistant with tracing and regression gating. Project records live in `docs/`.
 
-## Run
+## Python environment
+First time only (the venv lives outside the project drive):
+
+    python3 -m venv ~/.venvs/resolve
+    source ~/.venvs/resolve/bin/activate
     pip install -r requirements.txt pytest
-    streamlit run app.py
-    python -m pytest -q && python eval/run_eval.py
+
+Every new terminal:
+
+    cd /mnt/DA6E520E6E51E433/projects_s/resolve
+    source ~/.venvs/resolve/bin/activate
+
+Leave the environment with `deactivate`.
+
+## Run and test
+    streamlit run app.py          # stop with Ctrl+C
+    python -m pytest -q
+    python eval/run_eval.py
+
+## Git
+One-time setup in this repo:
+
+    git config core.fileMode false
+    git config user.name "Your real name"
+    git config user.email "your real email"
+
+Everyday:
+
+    git status
+    git add -A
+    git commit -m "What changed"
+    git log --oneline -5
+
+Apply an update patch (commit your own changes first):
+
+    git am ~/Downloads/<patch-file>
+    git am --abort                # only if it reports a conflict
 
 ## Push to GitHub
-Create an empty repo named `resolve`, then in this folder:
+Create an empty repo named `resolve` on GitHub (no README), then:
 
+    git remote -v                 # see whether origin already exists
     git remote add origin https://github.com/YOUR_USERNAME/resolve.git
     git push -u origin main
 
-To block bad merges, protect `main` and require the `gate` check.
+If `origin` exists, use `git remote set-url origin <url>` instead of `add`.
+GitHub asks for a personal access token, not your password, over HTTPS.
+After later commits run `git push`. To block bad merges, protect `main` and require the `gate` check.
 
 ## Deploy free (Streamlit Community Cloud)
 Sign in at share.streamlit.io with GitHub, create an app from the repo, main file `app.py`.
