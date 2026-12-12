@@ -11,3 +11,8 @@
 | 8 | No FastAPI yet | Streamlit calls the pipeline directly | A second client needs an API |
 
 Constraint: hosted disk is not permanent, so deployed traces can be lost on restart.
+
+## Update delivery
+Updates arrive as numbered git patches, applied with `git am` in the owner's folder
+(`/mnt/DA6E520E6E51E433/projects_s/resolve`, Python venv kept at `~/.venvs/resolve`).
+The full zip is only for first-time setup.
