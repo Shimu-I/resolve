@@ -44,11 +44,11 @@ Create an empty repo named `resolve` on GitHub (no README), then:
 
     git remote -v                 # see whether origin already exists
     git remote add origin https://github.com/YOUR_USERNAME/resolve.git
-    git push -u origin main
+    git push -u origin master
 
 If `origin` exists, use `git remote set-url origin <url>` instead of `add`.
 GitHub asks for a personal access token, not your password, over HTTPS.
-After later commits run `git push`. To block bad merges, protect `main` and require the `gate` check.
+After later commits run `git push`. To block bad merges, protect `master` and require the `gate` check.
 
 ## Deploy free (Streamlit Community Cloud)
 Sign in at share.streamlit.io with GitHub, create an app from the repo, main file `app.py`.

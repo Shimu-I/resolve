@@ -7,7 +7,7 @@
 - [ ] Stage 4 dashboard (partial: p50, p95, errors, cost, trace viewer; missing p99, history, comparison)
 - [ ] Stage 5 CI gating (workflow written, not yet run on GitHub)
 - [ ] Stage 6 experiments and incident reports
-- [ ] GitHub push (owner)
+- [x] GitHub push (owner)
 - [ ] Deployment (owner)
 
 ## Log
@@ -24,3 +24,6 @@
 
 - Owner set up the project locally and the app loaded. Setup issues: unzip stopped on existing files; venv was not active in a new terminal.
 - Added environment and git commands to the root README.
+- Pushed to GitHub. SSH failed (wrong account, then new key not accepted), so switched to HTTPS with a token.
+- Default branch was `master` and could not be changed, so the project was moved onto `master` (old README kept in local branch `old-readme`).
+- CI result on GitHub: not yet reported.
