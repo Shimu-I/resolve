@@ -15,6 +15,16 @@ Every new terminal:
 
 Leave the environment with `deactivate`.
 
+## Customer app (React)
+Needs Node 22 or newer.
+
+    cd web && npm install            # once, and after package changes
+    npm run build                    # creates web/dist
+    cd .. && uvicorn resolve.api:app # open http://127.0.0.1:8000
+
+While editing the page, run `uvicorn resolve.api:app --reload` in one terminal and `cd web && npm run dev` in another, then open the address Vite prints. `npm test` runs the page tests.
+The Streamlit app (`streamlit run app.py`) is now the internal engineering dashboard.
+
 ## Run and test
     uvicorn resolve.api:app --reload   # API at http://127.0.0.1:8000/api/docs
     pip install -r requirements-dev.txt  # test tools, once

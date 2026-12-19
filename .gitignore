@@ -4,3 +4,5 @@ __pycache__/
 .env
 *.patch
 eval/results/
+web/node_modules/
+web/dist/

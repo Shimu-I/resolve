@@ -46,3 +46,20 @@ Experiment run EXP-001 completed; numbers in docs/experiments/EXP-001.md. pytest
 | Gate, 29 questions (3 known gaps reported) | Pass |
 | Gate with `top_k` 1 and `candidates` 1 | Fail, exit 1 (recall 0.88) |
 | EXP-001, EXP-002, EXP-003 | Run; tables in docs/experiments/ |
+
+## Automated tests (update 0017)
+| Test | Result |
+|---|---|
+| pytest | 23 passed |
+| Web tests (Vitest, jsdom) | 5 passed: answer and sources, chip plus feedback, error and retry, disabled send, waking-up notice |
+| Build | Passes; script 186 KB raw, about 59 KB gzipped |
+| Live server | Page, script and API answered; API about 3 ms warm |
+| Real browser, phone, screen reader | Not tested |
+
+## Owner tests for 0017
+| Date | What | Result | Notes |
+|---|---|---|---|
+| | Page looks right on desktop | | |
+| | Page looks right on phone | | |
+| | Chips, typing, Enter to send | | |
+| | Thumbs feedback appears on the Streamlit dashboard | | |

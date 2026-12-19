@@ -27,3 +27,35 @@ def test_admin_token_protects_internals(monkeypatch):
     assert client.get(f"/api/traces/{tid}").status_code == 401
     assert client.get(f"/api/traces/{tid}", headers={"X-Admin-Token": "secret"}).json()["id"] == tid
     assert client.get("/api/traces/nope", headers={"X-Admin-Token": "secret"}).status_code == 404
+
+def test_sources_are_readable():
+    r = client.post("/api/ask", json={"question": "How long do refunds take?"}).json()
+    assert r["sources"][0] == {"id": "refunds-1", "doc": "Refund Policy", "section": "Refund timing"}
+    assert "[refunds-1]" not in r["answer"]
+
+def test_frontend_mounts_after_api(tmp_path):
+    from fastapi import FastAPI
+    from resolve.api import mount_frontend
+    (tmp_path / "index.html").write_text("<h1>hi</h1>")
+    other = FastAPI()
+    @other.get("/api/ping")
+    def ping(): return {"ok": True}
+    mount_frontend(other, tmp_path); mount_frontend(FastAPI(), tmp_path / "missing")
+    c = TestClient(other)
+    assert c.get("/api/ping").json() == {"ok": True} and "hi" in c.get("/").text
+
+def test_static_files_are_compressed_and_cacheable(tmp_path):
+    from fastapi import FastAPI
+    from resolve.api import add_performance, mount_frontend
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "app.js").write_text("x" * 5000)
+    (tmp_path / "index.html").write_text("<p>hi</p>")
+    site = FastAPI()
+    @site.get("/api/ping")
+    def ping(): return {"ok": True}
+    add_performance(site); mount_frontend(site, tmp_path)
+    c = TestClient(site)
+    js = c.get("/assets/app.js", headers={"accept-encoding": "gzip"})
+    assert js.headers["content-encoding"] == "gzip" and "immutable" in js.headers["cache-control"]
+    assert c.get("/").headers["cache-control"] == "no-cache"
+    assert "cache-control" not in c.get("/api/ping").headers

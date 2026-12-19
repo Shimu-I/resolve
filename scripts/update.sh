@@ -13,6 +13,7 @@ if ! python -m pytest -q || ! python eval/run_eval.py; then
   echo "Tests or quality gate failed. Nothing was pushed. Undo with: git reset --hard HEAD~1"
   exit 1
 fi
+if [ -d web/node_modules ]; then (cd web && npm install --no-audit --no-fund --silent && npm test) || { echo "Web tests failed. Nothing was pushed."; exit 1; }; fi
 rm -f "$patch"
 [ -n "${SKIP_PUSH:-}" ] || env -u GIT_ASKPASS git push
 echo "Done: update $1 applied and pushed."

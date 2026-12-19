@@ -40,3 +40,6 @@ Direction:
 3. Streamlit stays as the internal engineering dashboard only.
 4. Free backend hosts sleep when idle. Mitigate with a free keep-alive ping on `/api/health` and a visible "waking up" state in the page. Check the host's current free limits and terms before relying on this.
 5. Stream answers word by word once a real model is connected, so long generations feel fast.
+
+## Frontend: React (2026-12-20)
+Owner chose React. Vite build, React 19, plain JavaScript, no UI framework, about 59 KB of script over the wire. Served by FastAPI from `web/dist` (gzip on, hashed files cached for a year, page itself never cached). The page pings `/api/health` on load to wake a sleeping host, explains the wait, and retries. Versions are pinned to releases at least two weeks old.

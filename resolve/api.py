@@ -1,11 +1,29 @@
 """HTTP API for Resolve. Run: uvicorn resolve.api:app"""
 import os
+from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from . import pipeline
 from .metrics import satisfaction, summarize
 
 app = FastAPI(title="Resolve", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+def add_performance(application):
+    """Compress responses (about a third of the size) and set cache rules for the built web app."""
+    application.add_middleware(GZipMiddleware, minimum_size=500)
+
+    @application.middleware("http")
+    async def cache_headers(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/assets/"):  # Vite file names change when content changes
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif not request.url.path.startswith("/api/") and "cache-control" not in response.headers:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+add_performance(app)
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=500)
@@ -24,11 +42,16 @@ def admin(token):
 def health():
     return {"status": "ok", "config": pipeline.CFG["config_version"], "documents": len(pipeline.CHUNKS)}
 
+def sources(citation_ids):
+    by_id = {c["id"]: c for c in pipeline.CHUNKS}
+    return [{"id": i, "doc": by_id[i]["doc"], "section": by_id[i]["title"]} for i in dict.fromkeys(citation_ids) if i in by_id]
+
 @app.post("/api/ask")
 def ask(body: Question):
     t = pipeline.ask(body.question.strip())
-    return {"id": t["id"], "answer": t["answer"], "status": t["status"],
-            "citations": t["citations"], "latency_ms": round(t["latency_ms"], 1)}
+    return {"id": t["id"], "answer": t["answer"].split(" [")[0] if t["status"] == "answered" else t["answer"],
+            "status": t["status"], "citations": t["citations"], "sources": sources(t["citations"]),
+            "latency_ms": round(t["latency_ms"], 1)}
 
 @app.post("/api/feedback")
 def feedback(body: Rating):
@@ -50,3 +73,11 @@ def trace(trace_id: str, x_admin_token: str | None = Header(default=None)):
         if t["id"] == trace_id:
             return t
     raise HTTPException(status_code=404, detail="Trace not found")
+
+
+def mount_frontend(application, folder):
+    """Serve the built React app at / (after all /api routes). Does nothing if it has not been built."""
+    if Path(folder).is_dir():
+        application.mount("/", StaticFiles(directory=folder, html=True), name="web")
+
+mount_frontend(app, Path(__file__).resolve().parent.parent / "web" / "dist")
