@@ -1,4 +1,8 @@
 import json, os, re, sqlite3, time, uuid
+try:
+    import resource  # Unix only
+except ImportError:
+    resource = None
 from pathlib import Path
 from . import llm, retrieval
 
@@ -20,7 +24,7 @@ def unsupported_duration(question, evidence):
     return bool(set(re.findall(pattern, question.lower())) - set(re.findall(pattern, evidence.lower())))
 
 def ask(question, db=DB):
-    start = time.perf_counter()
+    start, cpu_start = time.perf_counter(), time.process_time()
     t = {"id": uuid.uuid4().hex[:8], "ts": time.time(), "question": question,
          "config": CFG["config_version"], "stages_ms": {}, "tokens": 0, "error": None}
     answer, status, cites = FALLBACK, "escalated", []
@@ -60,6 +64,9 @@ def ask(question, db=DB):
                 t["reason"] = "invalid_citation"
     except Exception as e:
         t["error"], status = repr(e), "error"
+    t["cpu_ms"] = (time.process_time() - cpu_start) * 1000
+    # peak memory of the whole process so far (not per request), in MB
+    t["mem_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 if resource else 0.0
     t.update(status=status, answer=answer, citations=cites,
              latency_ms=(time.perf_counter() - start) * 1000,
              cost_usd=t["tokens"] / 1000 * CFG["price_per_1k_tokens_usd"])

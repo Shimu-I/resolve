@@ -21,6 +21,8 @@ def summarize(traces):
         "error_rate": sum(t["status"] == "error" for t in traces) / n if n else 0.0,
         "escalation_rate": sum(t["status"] == "escalated" for t in traces) / n if n else 0.0,
         "avg_cost_usd": sum(t["cost_usd"] for t in traces) / n if n else 0.0,
+        "avg_cpu_ms": sum(t.get("cpu_ms", 0) for t in traces) / n if n else 0.0,
+        "peak_mem_mb": max((t.get("mem_mb", 0) for t in traces), default=0.0),
         "avg_tokens": sum(t["tokens"] for t in traces) / n if n else 0.0,
         "stage_p95": {k: percentile(v, 95) for k, v in stages.items()},
         "statuses": dict(Counter(t["status"] for t in traces)),
