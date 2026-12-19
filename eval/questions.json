@@ -55,10 +55,9 @@
 "expect": "delivery-1"
 },
 {
-"cat": "synonym",
+"cat": "scenario",
 "q": "My package arrived broken, what now?",
-"expect": "damaged-1",
-"known_gap": true
+"expect": "damaged-1"
 },
 {
 "cat": "unanswerable",

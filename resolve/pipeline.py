@@ -21,7 +21,11 @@ def ask(question, db=DB):
     answer, status, cites = FALLBACK, "escalated", []
     try:
         s = time.perf_counter()
-        hits = retrieval.search(question, CHUNKS, CFG["top_k"])
+        candidates = retrieval.search(question, CHUNKS, CFG["candidates"])
+        hits = retrieval.rerank(question, candidates) if CFG["rerank"] else candidates
+        t["rerank"] = [{"id": h["id"], "before": [c["id"] for c in candidates].index(h["id"]) + 1, "after": i + 1}
+                       for i, h in enumerate(hits)]
+        hits = hits[: CFG["top_k"]]
         t["stages_ms"]["retrieval"] = (time.perf_counter() - s) * 1000
         t["retrieved"] = [{"id": h["id"], "score": h["score"]} for h in hits]
         if not hits or hits[0]["coverage"] < CFG["min_coverage"]:

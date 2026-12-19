@@ -25,3 +25,6 @@ Changes may also be made by Claude Code sessions on branches, merged by the owne
 
 ## Gate rules
 Overall at least 0.90, each category at least 0.80, and no category may fall more than 0.02 below the committed baseline. Known gaps are listed in the eval set and reported but do not fail the build. The baseline is only updated with `python eval/run_eval.py --update-baseline` and only while the gate passes.
+
+## Reranker
+The reranker is a lexical placeholder (title bonus). It exists so the trace and metrics are in place; a cross-encoder can replace it later and be measured against this one.

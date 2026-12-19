@@ -1,11 +1,21 @@
-import math, re
+import json, math, re
 from collections import Counter
 from pathlib import Path
 
 STOP = set("a an the is are was be i my me we you your it to of on in for and or do does can how what where when if this that with have has not get take long will".split())
 
+SYNONYMS = json.loads((Path(__file__).resolve().parent.parent / "data" / "synonyms.json").read_text())
+
+def stem(w):
+    for suffix in ("ing", "ed", "es", "s"):
+        if w.endswith(suffix) and len(w) - len(suffix) >= 3:
+            w = w[: -len(suffix)]
+            break
+    return w[:-1] if w.endswith("e") and len(w) > 3 else w
+
 def tokens(text):
-    return [w.rstrip("s") for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
+    words = [SYNONYMS.get(w, w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
+    return [stem(w) for w in words]
 
 def load(folder):
     chunks = []
@@ -31,3 +41,9 @@ def search(query, chunks, k=3):
         if score:
             out.append({**c, "score": round(score, 3), "coverage": len(q & set(d)) / len(q)})
     return sorted(out, key=lambda c: -c["score"])[:k]
+
+def rerank(query, hits):
+    """Second-stage ordering: BM25 score plus a bonus for query words in the section title."""
+    q = set(tokens(query))
+    scored = [{**h, "final": h["score"] + 0.5 * len(q & set(tokens(h["title"])))} for h in hits]
+    return sorted(scored, key=lambda h: -h["final"])
