@@ -2,11 +2,11 @@ import json, sys, tempfile, time
 from collections import defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from resolve.metrics import percentile
+from resolve.metrics import percentile, summarize
 from resolve.pipeline import ask, traces
 
 HERE = Path(__file__).parent
-MIN_CATEGORY, MIN_OVERALL, MAX_DROP = 0.8, 0.9, 0.02
+MIN_CATEGORY, MIN_OVERALL, MAX_DROP, MIN_RECALL = 0.8, 0.9, 0.02, 0.95
 
 def evaluate():
     db = Path(tempfile.mkdtemp()) / "eval.db"
@@ -29,7 +29,7 @@ def evaluate():
     cats = {k: sum(v) / len(v) for k, v in per.items()}
     allv = [x for v in per.values() for x in v]
     p95 = percentile([t["latency_ms"] for t in traces(db)], 95)
-    return {"overall": sum(allv) / len(allv), "categories": cats, "known_gaps": gaps, "failures": fails, "p95_ms": p95, "retrieval_recall": sum(recall) / len(recall)}
+    return {"overall": sum(allv) / len(allv), "categories": cats, "known_gaps": gaps, "failures": fails, "p95_ms": p95, "retrieval_p95_ms": summarize(traces(db))["stage_p95"].get("retrieval", 0.0), "retrieval_recall": sum(recall) / len(recall)}
 
 def main():
     r = evaluate()
@@ -40,6 +40,8 @@ def main():
     problems = [f"FAIL: {f}" for f in r["failures"]]
     if r["overall"] < MIN_OVERALL:
         problems.append(f'overall {r["overall"]:.2f} below {MIN_OVERALL}')
+    if r["retrieval_recall"] < MIN_RECALL:
+        problems.append(f'retrieval recall {r["retrieval_recall"]:.2f} below {MIN_RECALL}')
     for k, v in r["categories"].items():
         if v < MIN_CATEGORY:
             problems.append(f"category {k} {v:.2f} below {MIN_CATEGORY}")

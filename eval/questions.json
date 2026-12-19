@@ -118,5 +118,28 @@
 "cat": "outdated",
 "q": "How did refunds used to work?",
 "expect": null
+},
+{
+"cat": "direct",
+"q": "How fast is express shipping?",
+"expect": "shipping-1"
+},
+{
+"cat": "paraphrase",
+"q": "How many days do I have to send something back?",
+"expect": "refunds-2",
+"known_gap": true
+},
+{
+"cat": "paraphrase",
+"q": "How do I get back into my account?",
+"expect": "account-1",
+"known_gap": true
+},
+{
+"cat": "paraphrase",
+"q": "Stop my monthly billing",
+"expect": "subscriptions-1",
+"known_gap": true
 }
 ]

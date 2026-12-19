@@ -1,1 +1,1 @@
-{"config_version": "v2", "top_k": 3, "candidates": 5, "rerank": true, "min_coverage": 0.5, "price_per_1k_tokens_usd": 0.0}
+{"config_version": "v3", "rerank_bonus": 0.5, "top_k": 3, "candidates": 5, "rerank": false, "min_coverage": 0.5, "price_per_1k_tokens_usd": 0.0}

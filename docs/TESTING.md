@@ -38,3 +38,11 @@ Feedback save and read, satisfaction maths, and a simulated thumbs-up click in t
 
 ## Automated tests (update 0010)
 Experiment run EXP-001 completed; numbers in docs/experiments/EXP-001.md. pytest 9 passed and the gate passes on the restored config.
+
+## Automated tests (update 0014, offline mode)
+| Test | Result |
+|---|---|
+| pytest | 16 passed |
+| Gate, 29 questions (3 known gaps reported) | Pass |
+| Gate with `top_k` 1 and `candidates` 1 | Fail, exit 1 (recall 0.88) |
+| EXP-001, EXP-002, EXP-003 | Run; tables in docs/experiments/ |

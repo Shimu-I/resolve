@@ -24,14 +24,14 @@ def load(folder):
         superseded = "status: superseded" in text.split("\n## ")[0]
         for n, part in enumerate(text.split("\n## ")[1:], 1):
             title, body = part.split("\n", 1)
-            chunks.append({"id": f"{f.stem}-{n}", "title": title, "text": body.strip(), "superseded": superseded})
+            chunks.append({"id": f"{f.stem}-{n}", "title": title, "text": body.strip(), "doc": text.split("\n", 1)[0].lstrip("# ").strip(), "superseded": superseded})
     return chunks
 
 def current(chunks):
     return [c for c in chunks if not c.get("superseded")]
 
 def search(query, chunks, k=3):
-    docs = [Counter(tokens(c["title"] + " " + c["text"])) for c in chunks]
+    docs = [Counter(tokens(c.get("doc", "") + " " + c["title"] + " " + c["text"])) for c in chunks]
     avg = sum(sum(d.values()) for d in docs) / len(docs)
     q = set(tokens(query))
     out = []
@@ -46,8 +46,8 @@ def search(query, chunks, k=3):
             out.append({**c, "score": round(score, 3), "coverage": len(q & set(d)) / len(q)})
     return sorted(out, key=lambda c: -c["score"])[:k]
 
-def rerank(query, hits):
+def rerank(query, hits, bonus=0.5):
     """Second-stage ordering: BM25 score plus a bonus for query words in the section title."""
     q = set(tokens(query))
-    scored = [{**h, "final": h["score"] + 0.5 * len(q & set(tokens(h["title"])))} for h in hits]
+    scored = [{**h, "final": h["score"] + bonus * len(q & set(tokens(h["title"])))} for h in hits]
     return sorted(scored, key=lambda h: -h["final"])

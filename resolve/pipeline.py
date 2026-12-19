@@ -35,8 +35,9 @@ def ask(question, db=DB):
         early = ("escalated", "outdated_request", HISTORY_MSG)
     try:
         s = time.perf_counter()
+        time.sleep(CFG.get("debug_delay_ms", 0) / 1000)  # test knob used by latency experiments only
         candidates = retrieval.search(question, CHUNKS, CFG["candidates"])
-        hits = retrieval.rerank(question, candidates) if CFG["rerank"] else candidates
+        hits = retrieval.rerank(question, candidates, CFG.get("rerank_bonus", 0.5)) if CFG["rerank"] else candidates
         t["rerank"] = [{"id": h["id"], "before": [c["id"] for c in candidates].index(h["id"]) + 1, "after": i + 1}
                        for i, h in enumerate(hits)]
         hits = hits[: CFG["top_k"]]
