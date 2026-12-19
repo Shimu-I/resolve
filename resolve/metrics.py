@@ -26,3 +26,7 @@ def summarize(traces):
         "statuses": dict(Counter(t["status"] for t in traces)),
         "reasons": dict(Counter(t.get("reason", "none") for t in traces if t["status"] != "answered")),
     }
+
+def satisfaction(ratings):
+    """Share of helpful ratings, or None when there is no feedback."""
+    return sum(r > 0 for r in ratings) / len(ratings) if ratings else None

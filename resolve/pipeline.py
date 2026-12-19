@@ -57,3 +57,19 @@ def traces(db=DB):
         return []
     with sqlite3.connect(db) as con:
         return [json.loads(r[0]) for r in con.execute("select body from traces")]
+
+def save_feedback(trace_id, rating, db=None):
+    """rating: 1 helpful, -1 not helpful."""
+    with sqlite3.connect(db or DB) as con:
+        con.execute("create table if not exists feedback (trace_id text, rating integer, ts real)")
+        con.execute("insert into feedback values (?, ?, ?)", (trace_id, rating, time.time()))
+
+def feedback(db=None):
+    db = db or DB
+    if not Path(db).exists():
+        return []
+    with sqlite3.connect(db) as con:
+        try:
+            return [r[0] for r in con.execute("select rating from feedback")]
+        except sqlite3.OperationalError:
+            return []

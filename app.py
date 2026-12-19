@@ -6,17 +6,29 @@ try:
             os.environ[k] = st.secrets[k]
 except FileNotFoundError:
     pass
-from resolve.metrics import summarize
-from resolve.pipeline import ask, traces
+from resolve.metrics import satisfaction, summarize
+from resolve.pipeline import ask, feedback, save_feedback, traces
 
 st.title("Resolve")
 chat, dash = st.tabs(["Support", "Engineering dashboard"])
 with chat:
     q = st.text_input("How can we help?")
     if st.button("Ask") and q.strip():
-        t = ask(q)
+        st.session_state["last"] = ask(q)
+        st.session_state["rated"] = False
+    t = st.session_state.get("last")
+    if t:
         st.write(t["answer"])
         st.caption(f"{t['status']} · trace {t['id']}")
+        if st.session_state.get("rated"):
+            st.success("Thanks for your feedback.")
+        else:
+            up, down, _ = st.columns([1, 1, 5])
+            for col, label, value in ((up, "👍 Helpful", 1), (down, "👎 Not helpful", -1)):
+                if col.button(label):
+                    save_feedback(t["id"], value)
+                    st.session_state["rated"] = True
+                    st.rerun()
 with dash:
     rows = traces()
     if not rows:
@@ -29,10 +41,12 @@ with dash:
         c[2].metric("p95 ms", f"{m['p95']:.1f}")
         c[3].metric("p99 ms", f"{m['p99']:.1f}")
         c[4].metric("Error rate", f"{m['error_rate']:.1%}")
-        d = st.columns(3)
+        d = st.columns(4)
         d[0].metric("Escalation rate", f"{m['escalation_rate']:.1%}")
-        d[1].metric("Avg tokens", f"{m['avg_tokens']:.0f}")
-        d[2].metric("Estimated cost per request (USD)", f"{m['avg_cost_usd']:.5f}")
+        d[2].metric("Avg tokens", f"{m['avg_tokens']:.0f}")
+        d[3].metric("Cost / request (USD, est.)", f"{m['avg_cost_usd']:.5f}")
+        sat = satisfaction(feedback())
+        d[1].metric("Customer satisfaction", "no feedback yet" if sat is None else f"{sat:.0%}")
         st.caption("Latency per request (ms)")
         st.line_chart([r["latency_ms"] for r in rows])
         left, right = st.columns(2)

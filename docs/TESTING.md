@@ -32,3 +32,6 @@ Ollama, Groq, deployment, browser appearance, concurrent use.
 |---|---|
 | Gate, 22-question set | Pass, overall 1.00 (known gaps excluded: 2 still failing, 1 passing by luck) |
 | Gate with abstention threshold removed | Fail (unanswerable 0.67, overall 0.89), exit code 1 |
+
+## Automated tests (update 0009)
+Feedback save and read, satisfaction maths, and a simulated thumbs-up click in the app: pass. Visual layout of the buttons not checked in a real browser.
