@@ -28,3 +28,15 @@ Overall at least 0.90, each category at least 0.80, and no category may fall mor
 
 ## Reranker
 The reranker is a lexical placeholder (title bonus). It exists so the trace and metrics are in place; a cross-encoder can replace it later and be measured against this one.
+
+## Smooth experience plan (2026-12-20)
+Goal: the customer experience should feel like a normal product, with no visible lag.
+
+Where lag comes from today: Streamlit re-runs the whole script on every click and holds a live connection; the free host puts the app to sleep after idle time (first visit is slow); and a real language model on a CPU takes seconds per answer. The pipeline itself answers in about 2 ms.
+
+Direction:
+1. FastAPI backend (done in 0016: ask, feedback, metrics, traces, health; internals need `ADMIN_TOKEN` when set).
+2. Customer chat as one plain HTML/CSS/JS page with no build step, so it loads instantly. Served by FastAPI first; can move to a free static host later so it appears instantly even while the backend wakes.
+3. Streamlit stays as the internal engineering dashboard only.
+4. Free backend hosts sleep when idle. Mitigate with a free keep-alive ping on `/api/health` and a visible "waking up" state in the page. Check the host's current free limits and terms before relying on this.
+5. Stream answers word by word once a real model is connected, so long generations feel fast.

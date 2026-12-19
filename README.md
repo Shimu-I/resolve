@@ -16,6 +16,8 @@ Every new terminal:
 Leave the environment with `deactivate`.
 
 ## Run and test
+    uvicorn resolve.api:app --reload   # API at http://127.0.0.1:8000/api/docs
+    pip install -r requirements-dev.txt  # test tools, once
     streamlit run app.py          # stop with Ctrl+C
     python -m pytest -q
     python eval/run_eval.py
