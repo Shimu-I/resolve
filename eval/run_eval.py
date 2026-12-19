@@ -13,11 +13,13 @@ def evaluate():
     per, gaps, fails, recall = defaultdict(list), [], [], []
     for c in json.loads((HERE / "questions.json").read_text()):
         t = ask(c["q"], db)
-        if c["expect"]:
+        if c["expect"] and c["expect"] != "clarify":
             recall.append(c["expect"] in [r["id"] for r in t.get("retrieved", [])])
             ok = t["status"] == "answered" and c["expect"] in t["citations"]
         else:
             ok = t["status"] == "escalated"
+        if c["expect"] == "clarify":
+            ok = t["status"] == "clarify"
         if c.get("known_gap"):
             gaps.append((c["q"], ok))
         else:

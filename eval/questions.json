@@ -102,13 +102,21 @@
 {
 "cat": "ambiguous",
 "q": "Can I return this?",
-"expect": null,
-"known_gap": true
+"expect": "clarify"
 },
 {
 "cat": "outdated",
 "q": "What was the previous return policy?",
-"expect": null,
-"known_gap": true
+"expect": null
+},
+{
+"cat": "ambiguous",
+"q": "Can I cancel it?",
+"expect": "clarify"
+},
+{
+"cat": "outdated",
+"q": "How did refunds used to work?",
+"expect": null
 }
 ]

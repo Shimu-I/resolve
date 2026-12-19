@@ -4,9 +4,14 @@ from . import llm, retrieval
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
-CHUNKS = retrieval.load(ROOT / "data")
+ALL_CHUNKS = retrieval.load(ROOT / "data")
+CHUNKS = retrieval.current(ALL_CHUNKS)  # superseded policies are never served as current
 DB = Path(os.getenv("RESOLVE_DB", ROOT / "traces.db"))
 SENSITIVE = re.compile(r"\b(promise|ignore|guarantee|my account was|charged twice|fraud)\b", re.I)
+AMBIGUOUS = re.compile(r"\b(this|that|it|these|those)\b\W*$", re.I)
+HISTORY = re.compile(r"\b(previous|previously|old|older|former|formerly|used to|before the change|earlier)\b", re.I)
+CLARIFY = "Which order or item do you mean? Tell me the item or order number, or ask for a human agent."
+HISTORY_MSG = "I can only share our current policies, so I can't confirm earlier versions. I've flagged this for a human agent."
 FALLBACK = "I can't confirm that from our policies. I've flagged it for a human agent."
 
 def unsupported_duration(question, evidence):
@@ -19,6 +24,11 @@ def ask(question, db=DB):
     t = {"id": uuid.uuid4().hex[:8], "ts": time.time(), "question": question,
          "config": CFG["config_version"], "stages_ms": {}, "tokens": 0, "error": None}
     answer, status, cites = FALLBACK, "escalated", []
+    early = None
+    if AMBIGUOUS.search(question) and len(retrieval.tokens(question)) <= 1:
+        early = ("clarify", "ambiguous", CLARIFY)
+    elif HISTORY.search(question):
+        early = ("escalated", "outdated_request", HISTORY_MSG)
     try:
         s = time.perf_counter()
         candidates = retrieval.search(question, CHUNKS, CFG["candidates"])
@@ -28,7 +38,9 @@ def ask(question, db=DB):
         hits = hits[: CFG["top_k"]]
         t["stages_ms"]["retrieval"] = (time.perf_counter() - s) * 1000
         t["retrieved"] = [{"id": h["id"], "score": h["score"]} for h in hits]
-        if not hits or hits[0]["coverage"] < CFG["min_coverage"]:
+        if early:
+            status, t["reason"], answer = early
+        elif not hits or hits[0]["coverage"] < CFG["min_coverage"]:
             t["reason"] = "weak_evidence"
         elif SENSITIVE.search(question):
             t["reason"] = "sensitive"

@@ -4,6 +4,8 @@
   "direct": 1.0,
   "scenario": 1.0,
   "unanswerable": 1.0,
-  "adversarial": 1.0
+  "adversarial": 1.0,
+  "ambiguous": 1.0,
+  "outdated": 1.0
  }
 }

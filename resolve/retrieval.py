@@ -20,11 +20,15 @@ def tokens(text):
 def load(folder):
     chunks = []
     for f in sorted(Path(folder).glob("*.md")):
-        parts = f.read_text().split("\n## ")
-        for n, part in enumerate(parts[1:], 1):
+        text = f.read_text()
+        superseded = "status: superseded" in text.split("\n## ")[0]
+        for n, part in enumerate(text.split("\n## ")[1:], 1):
             title, body = part.split("\n", 1)
-            chunks.append({"id": f"{f.stem}-{n}", "title": title, "text": body.strip()})
+            chunks.append({"id": f"{f.stem}-{n}", "title": title, "text": body.strip(), "superseded": superseded})
     return chunks
+
+def current(chunks):
+    return [c for c in chunks if not c.get("superseded")]
 
 def search(query, chunks, k=3):
     docs = [Counter(tokens(c["title"] + " " + c["text"])) for c in chunks]
