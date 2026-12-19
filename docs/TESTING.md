@@ -35,3 +35,6 @@ Ollama, Groq, deployment, browser appearance, concurrent use.
 
 ## Automated tests (update 0009)
 Feedback save and read, satisfaction maths, and a simulated thumbs-up click in the app: pass. Visual layout of the buttons not checked in a real browser.
+
+## Automated tests (update 0010)
+Experiment run EXP-001 completed; numbers in docs/experiments/EXP-001.md. pytest 9 passed and the gate passes on the restored config.

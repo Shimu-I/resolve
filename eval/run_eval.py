@@ -2,7 +2,8 @@ import json, sys, tempfile, time
 from collections import defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from resolve.pipeline import ask
+from resolve.metrics import percentile
+from resolve.pipeline import ask, traces
 
 HERE = Path(__file__).parent
 MIN_CATEGORY, MIN_OVERALL, MAX_DROP = 0.8, 0.9, 0.02
@@ -24,7 +25,8 @@ def evaluate():
                 fails.append(f'{c["q"]} -> {t["status"]} {t["citations"]}')
     cats = {k: sum(v) / len(v) for k, v in per.items()}
     allv = [x for v in per.values() for x in v]
-    return {"overall": sum(allv) / len(allv), "categories": cats, "known_gaps": gaps, "failures": fails}
+    p95 = percentile([t["latency_ms"] for t in traces(db)], 95)
+    return {"overall": sum(allv) / len(allv), "categories": cats, "known_gaps": gaps, "failures": fails, "p95_ms": p95}
 
 def main():
     r = evaluate()

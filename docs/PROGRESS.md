@@ -34,3 +34,4 @@
 - Update 0008: knowledge base grown to 8 documents; eval set is now 22 questions in categories (direct, scenario, unanswerable, adversarial) plus known gaps; gate checks overall, per-category minimums and drop versus `eval/baseline.json`; each run is saved under `eval/results/` (not committed).
 - Known gaps (reported, not gating): synonym match ("package arrived broken" should find the damaged-items doc), ambiguous question ("Can I return this?"), outdated-policy question. Planned fix: semantic retrieval and clarification handling.
 - Update 0009: customer feedback (thumbs up or down) saved with the trace id; dashboard shows satisfaction. Covers FR-07.
+- Update 0010: `python eval/experiment.py EXP-001` runs the eval under different configs and writes `docs/experiments/EXP-001.md`. First controlled experiment recorded as incident 002 (evidence threshold). Roadmap Stage 6 started: 1 of 3 incident reports (retrieval degradation and latency regression still to do).
