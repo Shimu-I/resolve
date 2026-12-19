@@ -1,11 +1,11 @@
-import json, re, sqlite3, time, uuid
+import json, os, re, sqlite3, time, uuid
 from pathlib import Path
 from . import llm, retrieval
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
 CHUNKS = retrieval.load(ROOT / "data")
-DB = ROOT / "traces.db"
+DB = Path(os.getenv("RESOLVE_DB", ROOT / "traces.db"))
 SENSITIVE = re.compile(r"\b(promise|ignore|guarantee|my account was|charged twice|fraud)\b", re.I)
 FALLBACK = "I can't confirm that from our policies. I've flagged it for a human agent."
 
