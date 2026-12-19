@@ -22,3 +22,6 @@ GitHub: `Shimu-I/resolve`, branch `master`, pushed over HTTPS with a Shimu-I tok
 
 ## Coding sessions
 Changes may also be made by Claude Code sessions on branches, merged by the owner through pull requests. Rules live in CLAUDE.md. Attribution lines are switched off in .claude/settings.json; to be verified on the first real commit.
+
+## Gate rules
+Overall at least 0.90, each category at least 0.80, and no category may fall more than 0.02 below the committed baseline. Known gaps are listed in the eval set and reported but do not fail the build. The baseline is only updated with `python eval/run_eval.py --update-baseline` and only while the gate passes.

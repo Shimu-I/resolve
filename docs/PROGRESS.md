@@ -31,3 +31,5 @@
 - Added scripts/update.sh (apply patch, reset author to the local git user, run tests and gate, push). Removed tool names from the docs.
 - Added CLAUDE.md and .claude/settings.json so coding sessions follow the project rules (branch + PR, tests, docs, no attribution lines). Not yet tried in a real session.
 - Update 0007: metrics module (p50/p95/p99, error and escalation rates, per-stage p95, reasons) with unit tests; dashboard rebuilt on it with charts. Tests now write traces to a temporary database.
+- Update 0008: knowledge base grown to 8 documents; eval set is now 22 questions in categories (direct, scenario, unanswerable, adversarial) plus known gaps; gate checks overall, per-category minimums and drop versus `eval/baseline.json`; each run is saved under `eval/results/` (not committed).
+- Known gaps (reported, not gating): synonym match ("package arrived broken" should find the damaged-items doc), ambiguous question ("Can I return this?"), outdated-policy question. Planned fix: semantic retrieval and clarification handling.

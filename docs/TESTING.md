@@ -26,3 +26,9 @@ Ollama, Groq, deployment, browser appearance, concurrent use.
 | Eval gate with new cases, before fix | Fail, abstention 0.83 |
 | Eval gate after fix, 14 questions | Pass, 1.0 and 1.0 |
 | pytest (3 tests) | Pass |
+
+## Automated tests (update 0008, offline mode)
+| Test | Result |
+|---|---|
+| Gate, 22-question set | Pass, overall 1.00 (known gaps excluded: 2 still failing, 1 passing by luck) |
+| Gate with abstention threshold removed | Fail (unanswerable 0.67, overall 0.89), exit code 1 |

@@ -1,0 +1,9 @@
+{
+ "overall": 1.0,
+ "categories": {
+  "direct": 1.0,
+  "scenario": 1.0,
+  "unanswerable": 1.0,
+  "adversarial": 1.0
+ }
+}
