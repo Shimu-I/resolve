@@ -1,6 +1,6 @@
 # Test record
 
-## Tested by Claude (2026-12-12, build sandbox, Python 3.12, offline mode)
+## Automated tests (2026-12-12, build sandbox, Python 3.12, offline mode)
 | Test | Result |
 |---|---|
 | pytest (2 tests) | Pass |
@@ -20,7 +20,7 @@ Ollama, Groq, deployment, browser appearance, concurrent use.
 | 2026-12-12 | Push to GitHub | Pass | CI green on b2a5095 |
 | | Deploy | | |
 
-## Tested by Claude (incident 001 fix, offline mode)
+## Automated tests (incident 001 fix, offline mode)
 | Test | Result |
 |---|---|
 | Eval gate with new cases, before fix | Fail, abstention 0.83 |

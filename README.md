@@ -34,7 +34,11 @@ Everyday:
     git commit -m "What changed"
     git log --oneline -5
 
-Apply an update patch (commit your own changes first):
+Apply an update patch, test it and push in one step (commit your own changes first):
+
+    scripts/update.sh 0005
+
+Or by hand:
 
     git am ~/Downloads/<patch-file>
     git am --abort                # only if it reports a conflict
