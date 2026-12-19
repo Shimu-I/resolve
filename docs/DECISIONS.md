@@ -19,3 +19,6 @@ The full zip is only for first-time setup.
 
 ## Repository
 GitHub: `Shimu-I/resolve`, branch `master`, pushed over HTTPS with a Shimu-I token (the machine's SSH key belongs to another account).
+
+## Coding sessions
+Changes may also be made by Claude Code sessions on branches, merged by the owner through pull requests. Rules live in CLAUDE.md. Attribution lines are switched off in .claude/settings.json; to be verified on the first real commit.

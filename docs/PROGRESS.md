@@ -29,3 +29,4 @@
 - Default branch was `master` and could not be changed, so the project was moved onto `master` (old README kept in local branch `old-readme`).
 - CI passed on GitHub for commit b2a5095 (owner screenshot).
 - Added scripts/update.sh (apply patch, reset author to the local git user, run tests and gate, push). Removed tool names from the docs.
+- Added CLAUDE.md and .claude/settings.json so coding sessions follow the project rules (branch + PR, tests, docs, no attribution lines). Not yet tried in a real session.
