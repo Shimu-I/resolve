@@ -59,3 +59,18 @@ def test_static_files_are_compressed_and_cacheable(tmp_path):
     assert js.headers["content-encoding"] == "gzip" and "immutable" in js.headers["cache-control"]
     assert c.get("/").headers["cache-control"] == "no-cache"
     assert "cache-control" not in c.get("/api/ping").headers
+
+def test_cors_only_for_listed_origins():
+    from fastapi import FastAPI
+    from resolve.api import add_cors
+    site = FastAPI()
+    @site.get("/api/ping")
+    def ping(): return {"ok": True}
+    add_cors(site, "https://shimu-i.github.io/, ")
+    c = TestClient(site)
+    ok = c.get("/api/ping", headers={"Origin": "https://shimu-i.github.io"})
+    bad = c.get("/api/ping", headers={"Origin": "https://evil.example"})
+    assert ok.headers["access-control-allow-origin"] == "https://shimu-i.github.io"
+    assert "access-control-allow-origin" not in bad.headers
+    off = FastAPI(); add_cors(off, "")
+    assert not off.user_middleware

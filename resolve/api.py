@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -23,7 +24,15 @@ def add_performance(application):
             response.headers["Cache-Control"] = "no-cache"
         return response
 
+def add_cors(application, origins):
+    """Allow the separately hosted web page to call this API. origins: comma-separated list."""
+    allowed = [o.strip().rstrip("/") for o in origins.split(",") if o.strip()]
+    if allowed:
+        application.add_middleware(CORSMiddleware, allow_origins=allowed, allow_methods=["GET", "POST"],
+                                   allow_headers=["Content-Type", "X-Admin-Token"], max_age=600)
+
 add_performance(app)
+add_cors(app, os.getenv("ALLOWED_ORIGINS", ""))
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=500)

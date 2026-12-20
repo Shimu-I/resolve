@@ -35,10 +35,25 @@ By hand:
 
 Do not apply a patch twice. `git log --oneline` shows what is already in.
 
-## Deploying
-- **Today:** Streamlit Community Cloud (share.streamlit.io), repository `Shimu-I/resolve`, branch `master`, main file `app.py`. It sleeps after idle time and loses traces on restart.
-- **Not set up yet:** hosting for the React page and API. Free hosts sleep when idle, so the page wakes the API on load and shows a notice. Check the chosen host's current free limits first.
-- For generated answers, add `LLM_PROVIDER`, `GROQ_API_KEY` and `GROQ_MODEL` as secrets, never as files in the repo.
+## Deploying the new React app and API (free)
+The page and the API are hosted separately, so the page always loads instantly and only the API can sleep.
+
+**Part A: the API on Render (Docker)**
+1. Sign up at render.com with GitHub. Sources disagree on whether a card is needed for Docker web services, so check at sign-up.
+2. New, Web Service, pick `Shimu-I/resolve`, branch `master`. Language: Docker. Instance type: Free.
+3. Environment variables: `ALLOWED_ORIGINS` = `https://shimu-i.github.io` (the site address only, no path). Optionally `ADMIN_TOKEN` = a long random string.
+4. Deploy, then open `https://<your-service>.onrender.com/api/health`. It should show `"status":"ok"`.
+
+**Part B: the page on GitHub Pages** (free GitHub Pages needs a public repository)
+1. Repository Settings, Pages, Source: **GitHub Actions**.
+2. Settings, Secrets and variables, Actions, Variables tab, New variable: `API_URL` = the Render address, no trailing slash.
+3. Actions tab, workflow **pages**, Run workflow. The page appears at `https://shimu-i.github.io/resolve/`.
+
+**What to expect:** Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake. The page wakes it as soon as it loads and shows a notice. Some people ping `/api/health` every 14 minutes from a free uptime service to keep it awake; Render does not officially support this and can change its rules. Traces are stored in a temporary file, so they reset when the service restarts.
+
+**Streamlit dashboard:** stays on Streamlit Community Cloud, with its own separate trace file, so it does not show the Render API's traces yet.
+
+For generated answers, add `LLM_PROVIDER`, `GROQ_API_KEY` and `GROQ_MODEL` as secrets in the host's settings, never as files in the repo.
 
 ## Branch protection
 To block bad merges, add a ruleset on `master` that requires the `gate` and `web` checks. After that, changes go through pull requests.

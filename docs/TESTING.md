@@ -63,3 +63,14 @@ Experiment run EXP-001 completed; numbers in docs/experiments/EXP-001.md. pytest
 | | Page looks right on phone | | |
 | | Chips, typing, Enter to send | | |
 | | Thumbs feedback appears on the Streamlit dashboard | | |
+
+## Owner-reported results
+| Date | What | Result | Notes |
+|---|---|---|---|
+| 2026-12-20 | Patches 0005 to 0018 applied | Pass | git log shows all commits |
+| 2026-12-20 | GitHub Actions runs #1 to #7 | Pass | Includes the React job (run #5) and the README commit (run #6) |
+
+## Automated tests (update 0019)
+Python 24 passed (new: CORS allows only listed origins). Web 5 passed. Page builds with and without a sub-path and API address.
+
+**Not tested:** the Dockerfile (Docker is not available in the build environment), the pages.yml workflow, the Render deployment, CORS from a real browser, GitHub Pages hosting.

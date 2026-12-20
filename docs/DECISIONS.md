@@ -43,3 +43,7 @@ Direction:
 
 ## Frontend: React (2026-12-20)
 Owner chose React. Vite build, React 19, plain JavaScript, no UI framework, about 59 KB of script over the wire. Served by FastAPI from `web/dist` (gzip on, hashed files cached for a year, page itself never cached). The page pings `/api/health` on load to wake a sleeping host, explains the wait, and retries. Versions are pinned to releases at least two weeks old.
+
+## Hosting split (2026-12-20)
+Research (Dec 2026 comparisons): every free container host sleeps when idle. Render after 15 minutes (about a minute to wake; 750 free hours a month, 512 MB), Koyeb after an hour (sources disagree on whether a card is needed), Cloud Run scales to zero with short cold starts but requires a billing card. None is always-on.
+Decision: the React page goes on GitHub Pages (static, always on, instant) and only the API runs on a sleeping host, using the Dockerfile. The page wakes the API on load and explains the wait. The API allows only the listed page origin (`ALLOWED_ORIGINS`). Render is the default choice because it needs no card in most reports; Cloud Run is the alternative if short cold starts matter more than avoiding a card.

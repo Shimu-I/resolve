@@ -1,0 +1,13 @@
+.git
+.github
+web/node_modules
+web/dist
+tests
+eval
+docs
+scripts
+*.patch
+__pycache__
+.pytest_cache
+traces.db
+.env
