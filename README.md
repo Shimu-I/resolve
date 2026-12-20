@@ -36,8 +36,8 @@ eval/ + GitHub Actions = quality gate on every push
 You need Python 3.12 and, for the customer page, Node 22 or newer.
 
 ```bash
-python3 -m venv ~/.venvs/resolve
-source ~/.venvs/resolve/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 
 cd web && npm install && npm run build && cd ..

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -n "${1:-}" ] || { echo "Usage: scripts/update.sh <patch number, e.g. 0005>"; exit 1; }
-[ -n "${VIRTUAL_ENV:-}" ] || { echo "Activate the venv first: source ~/.venvs/resolve/bin/activate"; exit 1; }
+[ -n "${VIRTUAL_ENV:-}" ] || { echo "Activate the venv first: source .venv/bin/activate"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Commit or stash your changes first."; exit 1; }
 patch=$(ls -1 "$1"-*.patch ~/Downloads/"$1"-*.patch 2>/dev/null | head -1 || true)
 [ -n "$patch" ] || { echo "No patch starting with $1 in this folder or ~/Downloads."; exit 1; }

@@ -14,7 +14,7 @@ Constraint: hosted disk is not permanent, so deployed traces can be lost on rest
 
 ## Update delivery
 Updates arrive as numbered git patches, applied with `git am` in the owner's folder
-(`/mnt/DA6E520E6E51E433/projects_s/resolve`, Python venv kept at `~/.venvs/resolve`).
+(`/mnt/DA6E520E6E51E433/projects_s/resolve`, Python venv: `.venv` inside the project).
 The full zip is only for first-time setup.
 
 ## Repository

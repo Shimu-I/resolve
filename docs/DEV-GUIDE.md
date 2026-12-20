@@ -2,9 +2,11 @@
 
 ## Every new terminal
     cd /mnt/DA6E520E6E51E433/projects_s/resolve
-    source ~/.venvs/resolve/bin/activate
+    source .venv/bin/activate
 
-The virtual environment lives in the home directory because the project drive can break venvs. Leave it with `deactivate`.
+The virtual environment is the standard `.venv` folder in the project (ignored by git). Leave it with `deactivate`. In VS Code, run Python: Select Interpreter and pick `./.venv/bin/python` so new terminals activate it on their own.
+
+If `python3 -m venv .venv` fails with a permission or symlink error, the project drive does not support virtual environments. Check with `findmnt -no FSTYPE -T .` (Windows-style types such as ntfs, fuseblk, exfat or vfat can fail) and create the environment on a Linux drive instead, for example `python3 -m venv ~/.venv-resolve`.
 
 ## Git
 One-time setup in this repo:

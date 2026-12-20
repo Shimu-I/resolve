@@ -48,3 +48,4 @@
 - Update 0018: root README rewritten (description, status, architecture, quick start, tests, config, docs index); owner-specific git and patch steps moved to docs/DEV-GUIDE.md; incident 001 written up in docs/incidents/.
 - Owner confirmed all patches 0005 to 0018 applied and pushed; GitHub Actions runs #1 to #7 green, including the React job.
 - Update 0019: deployment preparation. API allows a separate page origin (CORS, off unless `ALLOWED_ORIGINS` is set); page reads `VITE_API_URL` and `VITE_BASE`; Dockerfile for the API; `pages.yml` workflow publishes the page to GitHub Pages. Nothing deployed yet.
+- Update 0020: virtual environment renamed to the standard `.venv` inside the project; docs and update script updated. Owner adds `.venv/` to .gitignore by command (their .gitignore has local edits).
